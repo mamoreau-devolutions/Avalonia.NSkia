@@ -494,6 +494,8 @@ external/skia/
 external/sysroot/
 src/NSkia/Generated/
 native/generated/
+rust/nskia-sys/src/generated/
+rust/target/
 native/out/
 .nuke/temp/
 native/obj/

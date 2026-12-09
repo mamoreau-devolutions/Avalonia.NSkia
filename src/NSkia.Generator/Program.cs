@@ -85,6 +85,7 @@ static partial class GeneratorProgram
         var hash = BindingHash(builder);
         WriteDir(paths.NativeGeneratedDir, CppEmitter.Emit(config, registry, builder, moduleHeaders, hash));
         WriteDir(paths.CsGeneratedDir, new CsEmitter(config, registry, builder).Emit(hash));
+        WriteDir(paths.RustGeneratedDir, new RustEmitter(config, registry, builder).Emit(hash));
         WriteDir(Path.Combine(root, "tests", "NSkia.Tests", "Generated"), new Dictionary<string, string> { ["LayoutTests.g.cs"] = LayoutTests(registry) });
         var counts = Coverage.Write(paths.CoverageDir, config, registry, collector);
         var failures = Coverage.CheckBaseline(Path.Combine(paths.BindingsDir, "coverage-baseline.json"), counts, updateBaseline);

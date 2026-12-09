@@ -13,6 +13,7 @@ sealed class GeneratorPaths
     public string BindingsDir => Path.Combine(Root, "bindings");
     public string NativeGeneratedDir => Path.Combine(Root, "native", "generated");
     public string CsGeneratedDir => Path.Combine(Root, "src", "NSkia", "Generated");
+    public string RustGeneratedDir => Path.Combine(Root, "rust", "nskia-sys", "src", "generated");
     public string CoverageDir => Path.Combine(Root, "artifacts", "coverage");
 }
 

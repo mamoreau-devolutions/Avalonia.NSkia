@@ -241,7 +241,7 @@ that the Skia archives use. Use `--no-docker` for a host build. Other targets:
 
 ### Generated code
 
-`src/NSkia/Generated` and `native/generated` are not in git. The generator is deterministic: the
+`src/NSkia/Generated`, `native/generated` and `rust/nskia-sys/src/generated` are not in git. The generator is deterministic: the
 same inputs give byte-identical output. A binding hash in the C# and in `libnskia.so` must match;
 otherwise the first native call fails with a message that tells you to run `./build.sh Native`.
 
@@ -261,6 +261,34 @@ The generator rejects unknown keys and entries that match nothing. It writes a c
 Denied or Unsupported) and a reason. The build fails if a module binds fewer declarations than the
 baseline. To accept a drop, run `./build.sh GenerateBindings --update-baseline` and commit the
 baseline.
+
+### Rust
+
+`rust/nskia-sys` holds raw Rust bindings of the same thunks, generated with the C# ones:
+`src/generated/<module>.rs` declares each `nskia_*` function, with the C++ declaration it calls
+in its documentation. Value structs whose layout is the same on 32 and 64 bits are `#[repr(C)]`
+structs, with a compile-time size check. Every other class is an opaque type. Enums are
+modules of integer constants. An overload keeps its hash-suffixed name, and gets an alias named
+after its parameter types, such as `nskia_SkCanvas_clipPath__SkPath_SkClipOp_bool`.
+
+Ownership follows the C ABI. A returned object is owned by the caller. Release ref-counted
+objects with `nskia_SkRefCnt_unref`, `SkData` and `SkColorSpace` with their own `unref`, and other
+objects with `nskia_<Class>_delete`. A thunk takes its own reference to an `sk_sp` parameter.
+
+| Feature | Effect |
+|---|---|
+| `core`, `ganesh`, `graphite`, `vulkan`, `resources`, `shaper`, `skottie`, `svg`, `windows`, `apple` | One per generator module (`core` and `ganesh` by default). |
+| `dynamic` | Load `libnskia` at run time with `nskia_sys::load()` instead of linking it, so an application can start without it. `NSKIA_LIBRARY` names the library; otherwise it is looked up beside the executable, then on the system search path. |
+
+`load()` checks that the library was built from the same bindings (the binding hash), in both
+modes. Without `dynamic`, `build.rs` links `libnskia` from `NSKIA_NATIVE_DIR`, or from
+`native/out/<rid>`.
+
+```sh
+./build.sh GenerateBindings Native          # bindings, Rust included, and libnskia
+cd rust && cargo test                       # links native/out/<rid>
+cargo test --features dynamic               # loads it at run time
+```
 
 ### Benchmarks
 

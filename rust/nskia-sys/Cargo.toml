@@ -1,0 +1,29 @@
+[package]
+name = "nskia-sys"
+version = "160.0.0"
+edition = "2021"
+license = "MIT"
+description = "Raw Rust bindings of the NSkia thunks: Skia through a C ABI, linked or loaded at run time"
+rust-version = "1.80"
+links = "nskia"
+build = "build.rs"
+
+[dependencies]
+libloading = { version = "0.8", optional = true }
+
+[features]
+default = ["core", "ganesh"]
+# Resolve every thunk from libnskia at run time instead of linking it: an
+# application can start without the library and use another renderer.
+dynamic = ["dep:libloading"]
+# One feature per generator module (bindings/modules.jsonc).
+core = []
+ganesh = ["core"]
+graphite = ["core"]
+vulkan = ["core"]
+resources = ["core"]
+shaper = ["core"]
+skottie = ["core", "shaper", "resources"]
+svg = ["core", "resources"]
+windows = ["core"]
+apple = ["core"]

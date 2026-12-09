@@ -48,6 +48,16 @@ jobs:
       - name: Test (unit, raster goldens, lifetime, allocation, layout, GPU goldens)
         run: ./test-headless.sh -p:NSkiaSkipGenerate=true
 
+      # The Rust bindings, generated with the C# ones: linked, then loaded at run time.
+      - name: Rust bindings (nskia-sys)
+        working-directory: rust
+        env:
+          NSKIA_LIBRARY: ${{ github.workspace }}/native/out/linux-x64/libnskia.so
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked
+          cargo test --locked --features dynamic
+
       # A libnskia.so that counts owned objects (NSKIA_TRACK_LIVE), for the leak tests.
       - name: Leak tests
         run: |
